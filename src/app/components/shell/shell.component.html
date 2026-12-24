@@ -1,0 +1,40 @@
+@if (session.utilisateur(); as u) {
+  <div class="application">
+    <aside>
+      <a class="marque" routerLink="/demandes">
+        <span class="logo"><i></i><i></i><i></i></span>
+        <span><b>Attalabat</b><small>JBEL ANNOUR · الطلبات</small></span>
+      </a>
+      <nav>
+        <a routerLink="/nouvelle" routerLinkActive="actif" class="nouvelle"><app-icone nom="plus" /> Nouvelle demande</a>
+        <a routerLink="/demandes" routerLinkActive="actif"><app-icone nom="liste" /> Mes demandes</a>
+        <a routerLink="/a-signer" routerLinkActive="actif"><app-icone nom="signature" /> À signer
+          @if (demandes.nbASigner()) { <em>{{ demandes.nbASigner() }}</em> }</a>
+        <a routerLink="/historique" routerLinkActive="actif"><app-icone nom="horloge" /> Historique</a>
+          @if (juridique.acces()) {
+        <a routerLink="/juridique" routerLinkActive="actif"><app-icone nom="signature" /> Juridique</a>
+        }
+          @if (archive.acces()) {
+          <a routerLink="/archive" routerLinkActive="actif"><app-icone nom="fichier" /> Archive</a>
+        }
+        @if (u.est_admin) {
+          <a routerLink="/admin" routerLinkActive="actif"><app-icone nom="reglages" /> Administration</a>
+        }
+      </nav>
+      <button type="button" class="theme" (click)="theme.basculer()">
+        <app-icone [nom]="theme.sombre() ? 'soleil' : 'lune'" /> {{ theme.sombre() ? 'Mode clair' : 'Mode sombre' }}
+      </button>
+      <div class="compte">
+        <a routerLink="/profil" routerLinkActive="actif">
+          <span class="avatar">{{ initiales(u.nom) }}</span>
+          <span class="nom"><b>{{ u.nom }}</b><small>{{ u.poste }}</small></span>
+        </a>
+        <button type="button" (click)="session.fermer()" title="Se déconnecter" aria-label="Se déconnecter">
+          <app-icone nom="sortie" /></button>
+      </div>
+    </aside>
+    <main><router-outlet /></main>
+  </div>
+} @else {
+  <main class="nu"><router-outlet /></main>
+}

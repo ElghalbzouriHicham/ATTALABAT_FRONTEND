@@ -1,0 +1,46 @@
+<header class="banniere">
+  <div>
+    <small>Bonjour {{ prenom() }}</small>
+    <h1>{{ aSigner ? 'À signer' : 'Mes demandes' }}</h1>
+    <p>{{ aSigner ? 'Les demandes qui attendent votre décision.' : 'Suivez chaque signature, du demandeur au PDG.' }}</p>
+  </div>
+  <a class="btn" routerLink="/nouvelle"><app-icone nom="plus" /> Nouvelle demande</a>
+</header>
+
+@if (!aSigner) {
+  <div class="compteurs">
+    @for (c of compteurs(); track c.statut) {
+      <button type="button" [attr.data-statut]="c.statut" [class.actif]="filtre() === c.statut" (click)="filtre.set(c.statut)">
+        <app-icone [nom]="c.icone" /><b>{{ c.total }}</b><span>{{ c.titre }}</span></button>
+    }
+  </div>
+}
+
+<div class="recherche">
+  <app-icone nom="recherche" />
+  <input aria-label="Rechercher" placeholder="Rechercher par numéro, type, demandeur ou motif"
+         [ngModel]="recherche()" (ngModelChange)="recherche.set($event)">
+</div>
+
+@if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+
+<div class="lignes">
+  @for (d of visibles(); track d.id) {
+    <a class="ligne" [routerLink]="['/demandes', d.id]">
+      <span class="avatar">{{ initiales(d.demandeur) }}</span>
+      <span class="objet"><b>{{ d.type | libelle }} <i>n°{{ d.id }}</i></b><small>{{ d.motif }}</small></span>
+      <span class="qui">{{ d.demandeur }}<small>{{ d.cree_le | date:'dd/MM/yyyy' }}</small></span>
+      <span class="etat"><app-statut-badge [statut]="d.statut" />
+        <span class="progres" [attr.data-statut]="d.statut" aria-hidden="true">
+          @for (n of [1, 2, 3, 4, 5]; track n) { <u [class.fait]="n <= franchis(d)" [class.cours]="d.statut === 'EN_SIGNATURE' && n === franchis(d) + 1"></u> }
+        </span>
+        <small>{{ d.etape }}</small></span>
+      <app-icone nom="chevron" />
+    </a>
+  } @empty {
+    <div class="carte vide">
+      @if (chargement()) { <p>Chargement…</p> }
+      @else { <p>{{ aSigner ? 'Rien à signer pour le moment.' : 'Aucune demande à afficher.' }}</p> }
+    </div>
+  }
+</div>

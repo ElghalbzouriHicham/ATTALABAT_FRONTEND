@@ -1,0 +1,18 @@
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.deux .carte { margin: 0 0 1.25rem; }
+.puce { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .9rem;
+  margin-bottom: .75rem; border: 1px solid var(--bord); border-radius: 12px; background: var(--fond); }
+.puce.inactif { border-color: var(--danger); background: var(--danger-fond); }
+.puce div { display: flex; flex-direction: column; min-width: 0; }
+small, .doux { color: var(--texte-doux); }
+.retirer { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 8px;
+  background: transparent; color: var(--texte-doux); cursor: pointer; }
+.retirer:hover { background: var(--surface); color: var(--texte); }
+.recherche { position: relative; }
+ul { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: .3rem 0 0; padding: .3rem; list-style: none;
+  max-height: 260px; overflow-y: auto; background: var(--surface); border: 1px solid var(--bord); border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(20, 30, 60, .14); }
+li button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: .55rem .7rem;
+  border: 0; border-radius: 8px; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+li button:hover, li button:focus-visible { background: var(--brique-fond); }
+.verification { max-width: 420px; }

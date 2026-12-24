@@ -1,0 +1,5 @@
+.doux { color: var(--texte-doux); }
+/* damier : montre que le fond est bien transparent */
+.damier { display: inline-block; max-width: 100%; padding: .75rem; margin: 0 0 1rem; border: 1px solid var(--bord); border-radius: 12px;
+  background: repeating-conic-gradient(#e9e6e3 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+img { display: block; max-width: 100%; max-height: 140px; }

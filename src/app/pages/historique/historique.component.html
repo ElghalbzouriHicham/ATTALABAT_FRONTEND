@@ -1,0 +1,45 @@
+<header class="entete-page">
+  <div>
+    <h1>Historique de mes signatures</h1>
+    <p>{{ visibles().length }} décision(s), dont {{ approuvees() }} approuvée(s).</p>
+  </div>
+  <button type="button" class="btn" [disabled]="!visibles().length" (click)="exporter()">
+    <app-icone nom="fichier" /> Exporter vers Excel</button>
+</header>
+
+<section class="carte filtres">
+  <label class="champ">Collaborateur
+    <select [ngModel]="collaborateur()" (ngModelChange)="collaborateur.set($event)">
+      <option value="">Tous</option>
+      @for (c of collaborateurs(); track c[0]) { <option [value]="c[0]">{{ c[1] }}</option> }
+    </select></label>
+  <label class="champ">Ma décision
+    <select [ngModel]="decision()" (ngModelChange)="decision.set($event)">
+      <option value="">Toutes</option>
+      <option value="APPROUVEE">Approuvée</option>
+      <option value="REJETEE">Refusée</option>
+    </select></label>
+  <label class="champ">Du <input type="date" [ngModel]="du()" (ngModelChange)="du.set($event)"></label>
+  <label class="champ">Au <input type="date" [ngModel]="au()" (ngModelChange)="au.set($event)"></label>
+</section>
+
+@if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+
+<section class="carte defilement">
+  <table>
+    <tr><th>Signée le</th><th>Collaborateur</th><th>Demande</th><th>Ma décision</th><th>Commentaire</th><th>Statut actuel</th></tr>
+    @for (s of visibles(); track s.id) {
+      <tr>
+        <td>{{ s.signe_le | date:'dd/MM/yyyy HH:mm' }}<small>{{ s.canal === 'email' ? 'par e-mail' : 'dans l’application' }}</small></td>
+        <td><b>{{ s.collaborateur }}</b><small>{{ s.code_collaborateur }}</small></td>
+        <td><a [routerLink]="['/demandes', s.demande_id]">{{ s.type | libelle }} n°{{ s.demande_id }}</a>
+          <small>{{ s.pieces.join(', ') }}</small></td>
+        <td><app-statut-badge [statut]="s.decision" /></td>
+        <td>{{ s.commentaire }}</td>
+        <td><app-statut-badge [statut]="s.statut_demande" /></td>
+      </tr>
+    } @empty {
+      <tr><td colspan="6">{{ chargement() ? 'Chargement…' : 'Aucune signature pour ces critères.' }}</td></tr>
+    }
+  </table>
+</section>

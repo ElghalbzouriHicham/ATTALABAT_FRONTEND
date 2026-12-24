@@ -1,0 +1,57 @@
+<div class="actions sans-impression">
+  <a class="btn" routerLink="/demandes">← Retour</a>
+  @if (demande()) { <button type="button" class="btn" (click)="imprimer()"><app-icone nom="imprimer" /> Imprimer / PDF</button> }
+</div>
+
+@if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+
+@if (demande(); as d) {
+  <app-fiche-demande [demande]="d" [baseFichiers]="'/api/demandes/' + d.id + '/fichiers'">
+    @if (monTour()) {
+      <app-panneau-decision class="sans-impression" [occupe]="occupe()" [role]="monRole()" [demande]="d" (decision)="decider($event)" />
+    }
+    @if (peutSaisir()) {
+      <app-saisine-juridique class="sans-impression" [url]="'/api/demandes/' + d.id + '/intervention'" />
+    }
+    @if (modifiable()) {
+      <section class="carte sans-impression">
+        <h2>{{ d.statut === 'REJETEE' ? 'Demande refusée' : 'Brouillon' }}</h2>
+        @if (x3Actif()) {
+          <div class="champ">
+            <b>Création dans Sage X3</b>
+            @switch (d.x3?.statut) {
+              @case ('CREEE') { <p class="doux">Créée dans X3 : n° {{ d.x3?.numero }}. Le PDF est joint à la demande.</p> }
+              @case ('ERREUR') {
+                <p class="alerte">{{ d.x3?.erreur }}</p>
+                <button type="button" class="btn" [disabled]="occupe()" (click)="creerX3()">Réessayer la création dans X3</button>
+              }
+              @case ('EN_COURS') { <p class="doux">Création en cours dans X3… cette page se met à jour toute seule.</p> }
+              @case ('NUMERO_RECU') { <p class="doux">Créée dans X3 (n° {{ d.x3?.numero }}). Récupération du PDF…</p> }
+              @default {
+                <p class="doux">La demande doit d'abord être créée dans Sage X3 ; le PDF revient ensuite ici.</p>
+                <button type="button" class="btn btn-principal" [disabled]="occupe()" (click)="creerX3()">Créer dans X3</button>
+              }
+            }
+          </div>
+        }
+        <label class="champ">Ajouter une pièce jointe
+          <input type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" (change)="joindre($event)"></label>
+        <div class="actions">
+          <button type="button" class="btn btn-principal" [disabled]="occupe() || !peutSigner()" (click)="soumettre()">
+            {{ d.statut === 'REJETEE' ? 'Renvoyer' : 'Signer et envoyer' }}</button>
+          <button type="button" class="btn btn-danger" (click)="confirmation.set(true)">Annuler la demande</button>
+        </div>
+      </section>
+    }
+  </app-fiche-demande>
+}
+
+@if (confirmation()) {
+  <app-modal titre="Annuler cette demande ?" (fermer)="confirmation.set(false)">
+    <p>Elle ne pourra plus être envoyée.</p>
+    <div class="actions fin">
+      <button type="button" class="btn" (click)="confirmation.set(false)">Garder</button>
+      <button type="button" class="btn btn-danger" (click)="annuler()">Annuler la demande</button>
+    </div>
+  </app-modal>
+}

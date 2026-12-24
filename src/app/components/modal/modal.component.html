@@ -1,0 +1,6 @@
+    <div class="voile" (mousedown)="$event.target === $event.currentTarget && fermer.emit()">
+      <div class="modale" role="dialog" aria-modal="true" [attr.aria-label]="titre()">
+        <h2>{{ titre() }}</h2>
+        <ng-content />
+      </div>
+    </div>

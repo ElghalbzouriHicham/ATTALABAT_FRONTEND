@@ -1,0 +1,24 @@
+<p>signature-scan works!</p>
+<section class="carte">
+  <h2>Ma signature</h2>
+  <p class="doux">Signez sur une feuille blanche, puis envoyez le scan ou la photo (PDF, JPG ou PNG).
+    Elle sera apposée sur les demandes que vous signez.</p>
+
+  @if (actuelle(); as image) {
+    <p><b>Signature actuelle</b></p>
+    <div class="damier"><img [src]="image" alt="Ma signature actuelle"></div>
+  }
+
+  <label class="champ">{{ actuelle() ? 'Remplacer par un nouveau scan' : 'Scan de la signature' }}
+    <input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/*" [disabled]="occupe()" (change)="choisir($event)"></label>
+
+  @if (apercu(); as image) {
+    <p><b>Aperçu : est-ce bien votre signature ?</b></p>
+    <div class="damier"><img [src]="image" alt="Aperçu de la signature extraite"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-principal" [disabled]="occupe()" (click)="confirmer()">Enregistrer cette signature</button>
+      <button type="button" class="btn" (click)="apercu.set(null)">Recommencer</button>
+    </div>
+  }
+  @if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+</section>

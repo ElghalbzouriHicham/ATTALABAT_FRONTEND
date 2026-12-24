@@ -1,0 +1,44 @@
+<header class="entete-page">
+  <div>
+    <h1>Mon profil</h1>
+    <p>{{ session.utilisateur()?.nom }} · {{ session.utilisateur()?.poste }}</p>
+  </div>
+  <button type="button" class="btn" (click)="ouvrirMdp()">Changer mon mot de passe</button>
+</header>
+
+<form (ngSubmit)="enregistrer()">
+  <div class="deux">
+    <section class="carte">
+      <h2>Mes coordonnées</h2>
+      <label class="champ">E-mail <input type="email" name="email" [(ngModel)]="email" required></label>
+      <label class="champ">Téléphone <input type="tel" name="telephone" [(ngModel)]="telephone" required></label>
+    </section>
+  </div>
+  <button class="btn btn-principal">Enregistrer les modifications</button>
+</form>
+<app-circuit-moi />
+<app-signature-scan />
+@if (aVerifier()) {
+  <form class="carte verification" (ngSubmit)="confirmer()">
+    <label class="champ">Code reçu à la nouvelle adresse <input name="code" [(ngModel)]="code" maxlength="6"></label>
+    <button class="btn">Confirmer l'adresse</button>
+  </form>
+}
+
+@if (modalMdp()) {
+  <app-modal titre="Changer mon mot de passe" (fermer)="modalMdp.set(false)">
+    <form (ngSubmit)="changerMotDePasse()">
+      <label class="champ">Mot de passe actuel
+        <input type="password" name="ancien" autocomplete="current-password" [(ngModel)]="mdp.ancien" required></label>
+      <label class="champ">Nouveau mot de passe (8 caractères minimum)
+        <input type="password" name="nouveau" autocomplete="new-password" minlength="8" [(ngModel)]="mdp.nouveau" required></label>
+      <label class="champ">Confirmer le nouveau mot de passe
+        <input type="password" name="confirmation" autocomplete="new-password" [(ngModel)]="mdp.confirmation" required></label>
+      @if (erreurMdp()) { <p class="alerte">{{ erreurMdp() }}</p> }
+      <div class="actions fin">
+        <button type="button" class="btn" (click)="modalMdp.set(false)">Annuler</button>
+        <button class="btn btn-principal">Modifier</button>
+      </div>
+    </form>
+  </app-modal>
+}

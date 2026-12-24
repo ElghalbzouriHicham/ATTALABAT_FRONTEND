@@ -1,0 +1,39 @@
+<div class="ecran">
+  <section class="vitrine">
+    <h2>Chaque demande,<br>signée dans le bon ordre.</h2>
+    <ol>
+      <li>Demandeur</li>
+      <li>Responsable hiérarchique</li>
+      <li>Responsable de service</li>
+      <li>Directeur général adjoint</li>
+      <li>Président directeur général</li>
+    </ol>
+  </section>
+  <section class="formulaire">
+    <div class="boite">
+      <h1>Inscription</h1>
+      @if (etape() === 1) {
+        <p>Utilisez votre code salarié Sage.</p>
+        <form (ngSubmit)="demanderCode()">
+          <label class="champ">Code salarié <input name="code_x3" [(ngModel)]="f.code_x3" required></label>
+          <label class="champ">E-mail <input type="email" name="email" [(ngModel)]="f.email" required></label>
+          <label class="champ">Téléphone <input type="tel" name="telephone" [(ngModel)]="f.telephone" required></label>
+          <label class="champ">Mot de passe (8 caractères minimum)
+            <input type="password" name="mdp" autocomplete="new-password" [(ngModel)]="f.mot_de_passe" required minlength="8"></label>
+          <button class="btn btn-principal large" [disabled]="attente()">Recevoir le code</button>
+        </form>
+      } @else if (etape() === 2) {
+        <p>Un code a été envoyé à {{ f.email }}.</p>
+        <form (ngSubmit)="confirmer()">
+          <label class="champ">Code à 6 chiffres
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" [(ngModel)]="code" required maxlength="6"></label>
+          <button class="btn btn-principal large">Confirmer</button>
+        </form>
+      } @else {
+        <p>Compte créé. Vous pouvez maintenant vous connecter.</p>
+      }
+      @if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+      <p class="lien"><a routerLink="/connexion">{{ etape() === 3 ? 'Se connecter' : 'Retour à la connexion' }}</a></p>
+    </div>
+  </section>
+</div>

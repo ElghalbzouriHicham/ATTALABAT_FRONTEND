@@ -1,0 +1,29 @@
+<header class="entete-page">
+  <div><h1>Interventions juridiques</h1><p>Dossiers confidentiels : PDG et service juridique.</p></div>
+</header>
+
+@if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+
+@if (dossiers(); as liste) {
+  <section class="carte">
+    @if (!liste.length) {
+      <p>Aucune intervention.</p>
+    } @else {
+      <div class="defilement">
+        <table>
+          <tr><th>Saisi le</th><th>Demande</th><th>Demandeur</th><th>Objet</th><th>État</th><th></th></tr>
+          @for (i of liste; track i.id) {
+            <tr>
+              <td>{{ i.cree_le | date:'dd/MM/yyyy' }}</td>
+              <td>{{ i.type | libelle }} n°{{ i.demande_id }}</td>
+              <td>{{ i.demandeur }}</td>
+              <td>{{ i.motif }}</td>
+              <td>@if (i.statut === 'OUVERTE') { En cours } @else { Clôturée · {{ i.nb_avertis }} averti(s) }</td>
+              <td><a class="btn" [routerLink]="['/juridique', i.id]">Ouvrir</a></td>
+            </tr>
+          }
+        </table>
+      </div>
+    }
+  </section>
+}

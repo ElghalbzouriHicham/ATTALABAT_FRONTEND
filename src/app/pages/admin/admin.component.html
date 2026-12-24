@@ -1,0 +1,64 @@
+<header class="entete-page">
+  <div><h1>Administration</h1><p>Comptes, responsables de service et règles de blocage.</p></div>
+</header>
+
+<div class="onglets" role="tablist">
+  <button type="button" role="tab" [attr.aria-selected]="onglet() === 'utilisateurs'" (click)="onglet.set('utilisateurs')">Utilisateurs</button>
+  <button type="button" role="tab" [attr.aria-selected]="onglet() === 'services'" (click)="onglet.set('services')">Services</button>
+  <button type="button" role="tab" [attr.aria-selected]="onglet() === 'regles'" (click)="onglet.set('regles')">Règles de blocage</button>
+</div>
+
+@if (donnees(); as d) {
+  @switch (onglet()) {
+    @case ('utilisateurs') {
+      <input class="filtre" aria-label="Rechercher un utilisateur" placeholder="Rechercher par code, nom ou e-mail"
+             [ngModel]="recherche()" (ngModelChange)="recherche.set($event)">
+      <section class="carte defilement">
+        <table>
+          <tr><th>Salarié</th><th>E-mail</th><th>Actif</th><th>Admin</th><th>DGA</th><th>PDG</th><th></th></tr>
+          @for (u of utilisateurs(); track u.id) {
+            <tr><td><b>{{ u.nom }}</b><br><small>{{ u.code_x3 }} · {{ u.poste }}</small></td><td>{{ u.email }}</td>
+              <td><input type="checkbox" [(ngModel)]="u.actif" aria-label="Actif"></td>
+              <td><input type="checkbox" [(ngModel)]="u.est_admin" aria-label="Admin"></td>
+              <td><input type="checkbox" [(ngModel)]="u.est_dga" aria-label="DGA"></td>
+              <td><input type="checkbox" [(ngModel)]="u.est_pdg" aria-label="PDG"></td>
+              <td><button type="button" class="btn" (click)="enregistrer(service.modifierUtilisateur(u))">Enregistrer</button></td></tr>
+          }
+        </table>
+      </section>
+    }
+    @case ('services') {
+      <button type="button" class="btn" (click)="synchroniser()">Synchroniser depuis Sage</button>
+      <section class="carte defilement">
+        <table>
+          <tr><th>Service</th><th>Responsable</th><th></th></tr>
+          @for (s of d.services; track s.code) {
+            <tr><td><b>{{ s.intitule }}</b><br><small>{{ s.code }}</small></td>
+              <td><select [(ngModel)]="s.responsable_code" aria-label="Responsable">
+                <option [ngValue]="null">Aucun</option>
+                @for (u of d.utilisateurs; track u.id) { <option [ngValue]="u.code_x3">{{ u.nom }}</option> }
+              </select></td>
+              <td><button type="button" class="btn" (click)="enregistrer(service.modifierService(s))">Enregistrer</button></td></tr>
+          }
+        </table>
+      </section>
+    }
+    @case ('regles') {
+      <section class="carte defilement">
+        <table>
+          <tr><th>Blocage</th><th>Service</th><th>Délai (jours)</th><th>Actif</th><th></th></tr>
+          @for (r of d.regles; track r.code) {
+            <tr><td><b>{{ r.libelle }}</b></td>
+              <td><select [(ngModel)]="r.service_code" aria-label="Service">
+                <option [ngValue]="null">Aucun</option>
+                @for (s of d.services; track s.code) { <option [ngValue]="s.code">{{ s.intitule }}</option> }
+              </select></td>
+              <td><input class="court" type="number" min="0" [(ngModel)]="r.delai_jours" aria-label="Délai"></td>
+              <td><input type="checkbox" [(ngModel)]="r.actif" aria-label="Actif"></td>
+              <td><button type="button" class="btn" (click)="enregistrer(service.modifierRegle(r))">Enregistrer</button></td></tr>
+          }
+        </table>
+      </section>
+    }
+  }
+}

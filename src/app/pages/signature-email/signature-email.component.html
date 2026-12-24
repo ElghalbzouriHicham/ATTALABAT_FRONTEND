@@ -1,0 +1,15 @@
+    <div class="page">
+      @if (resultat()) {
+        <section class="carte"><h2>Décision enregistrée</h2><p>Statut de la demande : {{ resultat() | libelle }}.</p></section>
+      } @else if (vue(); as v) {
+        <p>Signature de <b>{{ v.signataire }}</b> ({{ v.role }})</p>
+        <app-fiche-demande [demande]="v.demande" [baseFichiers]="'/api/email/' + jeton() + '/fichiers'">
+          <app-panneau-decision [occupe]="occupe()" [role]="v.role" [demande]="v.demande" (decision)="decider($event)" />
+          @if (v.role.startsWith('PDG')) {
+            <app-saisine-juridique [url]="'/api/email/' + jeton() + '/intervention'" />
+          }
+        </app-fiche-demande>
+        
+      }
+      @if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+    </div>

@@ -1,0 +1,17 @@
+<section class="carte">
+  <h2>Service juridique</h2>
+  @if (envoyee()) {
+    <p>Le service juridique a été saisi. Vous recevrez sa conclusion par e-mail.</p>
+  } @else if (!ouvert()) {
+    <p>Demandez une enquête sur cette situation. Cela ne signe ni ne refuse la demande.</p>
+    <button type="button" class="btn" (click)="ouvert.set(true)">Faire intervenir le juridique</button>
+  } @else {
+    <label class="champ">Objet de l'intervention
+      <textarea rows="3" [ngModel]="motif()" (ngModelChange)="motif.set($event)"></textarea></label>
+    <div class="actions">
+      <button type="button" class="btn btn-principal" [disabled]="occupe() || motif().trim().length < 5" (click)="envoyer()">Envoyer au juridique</button>
+      <button type="button" class="btn" (click)="ouvert.set(false)">Annuler</button>
+    </div>
+  }
+  @if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+</section>

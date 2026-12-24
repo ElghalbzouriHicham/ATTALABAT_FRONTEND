@@ -1,0 +1,55 @@
+<div class="actions"><a class="btn" routerLink="/juridique">← Retour</a></div>
+
+@if (dossier(); as d) {
+  <section class="carte">
+    <h2>Intervention demandée par {{ d.pdg }}</h2>
+    <p>{{ d.motif }}</p>
+    <p>{{ d.cree_le | date:'dd/MM/yyyy HH:mm' }}</p>
+  </section>
+
+  @if (d.statut === 'CLOTUREE') {
+    <section class="carte">
+      <h2>Conclusion</h2>
+      <p class="texte">{{ d.rapport }}</p>
+      <p><b>Personnes averties :</b> {{ nomsAvertis() }}</p>
+      @if (d.message) { <p class="texte"><b>Avertissement envoyé :</b> {{ d.message }}</p> }
+      <p>{{ d.juriste }} · {{ d.cloturee_le | date:'dd/MM/yyyy HH:mm' }}</p>
+    </section>
+  } @else if (service.juriste()) {
+    <section class="carte">
+      <h2>Enquête et décision</h2>
+      <label class="champ">Rapport d'enquête (envoyé au PDG seulement)
+        <textarea rows="4" [ngModel]="rapport()" (ngModelChange)="rapport.set($event)"></textarea></label>
+
+      <p><b>Qui avertir ?</b></p>
+      <div class="actions">
+        <button type="button" class="btn" (click)="choisir(null)">Personne (enquête seule)</button>
+        <button type="button" class="btn" (click)="choisir('demandeur')">Le demandeur</button>
+        <button type="button" class="btn" (click)="choisir('responsable')">Son responsable</button>
+        <button type="button" class="btn" (click)="choisir('circuit')">Tout le circuit</button>
+      </div>
+      @for (p of d.personnes; track p.id) {
+        <label class="personne">
+          <input type="checkbox" [checked]="avertis().includes(p.id)" (change)="basculer(p.id)">
+          <span><b>{{ p.nom }}</b> · {{ p.role }}</span>
+        </label>
+      }
+
+      @if (avertis().length) {
+        <label class="champ">Texte de l'avertissement
+          <textarea rows="3" [ngModel]="message()" (ngModelChange)="message.set($event)"></textarea></label>
+      }
+      <div class="actions">
+        <button type="button" class="btn btn-principal"
+          [disabled]="occupe() || rapport().trim().length < 5 || (avertis().length && !message().trim())"
+          (click)="cloturer()">
+          {{ avertis().length ? 'Avertir ' + avertis().length + ' personne(s) et clôturer' : 'Clôturer sans avertissement' }}</button>
+      </div>
+    </section>
+  } @else {
+    <section class="carte"><p>Enquête en cours au service juridique.</p></section>
+  }
+
+  <app-fiche-demande [demande]="d.demande" [baseFichiers]="'/api/juridique/interventions/' + d.id + '/fichiers'" />
+}
+@if (erreur()) { <p class="alerte">{{ erreur() }}</p> }

@@ -1,0 +1,40 @@
+<section class="carte decision">
+  <h2>{{ finale() ? 'Validation définitive' : 'Votre décision' }}</h2>
+  @if (pdg()) {
+    <p><b>Visa</b> : autorise l'exécution, la validation définitive reste à donner.<br>
+      <b>Validation définitive</b> : clôture la demande et l'archive.</p>
+  }
+  @if (finale()) { <p>Visa déjà donné. Cette validation clôture la demande et l'envoie à l'archive.</p> }
+  @if (prolongation() && pdg()) {
+    <fieldset class="echeances">
+      <legend>Échéance à valider</legend>
+      @for (o of options(); track $index) {
+        <label class="option">
+          <input type="radio" name="echeance" [value]="o.date" [checked]="choix() === o.date" (change)="retenue.set(o.date)">
+          <b>{{ o.date.split('-').reverse().join('/') }}</b> <span>{{ o.qui }}</span>
+        </label>
+      }
+    </fieldset>
+  } @else if (prolongation()) {
+    <label class="champ">Proposer une autre échéance (facultatif)
+      <input type="date" [min]="aujourdhui" [ngModel]="proposee()" (ngModelChange)="proposee.set($event)">
+      <small>Laissez vide pour accepter l'échéance demandée ; le PDG choisira parmi les dates proposées.</small></label>
+  }
+  <label class="champ">{{ finale() ? 'Commentaire (facultatif)' : 'Commentaire (obligatoire pour refuser)' }}
+    <textarea rows="3" [ngModel]="commentaire()" (ngModelChange)="commentaire.set($event)"></textarea></label>
+  <div class="actions">
+    @if (pdg()) {
+      <button type="button" class="btn btn-principal" [disabled]="occupe()" (click)="envoyer(true)">
+        <app-icone nom="signature" /> Donner le visa</button>
+      <button type="button" class="btn btn-principal" [disabled]="occupe()" (click)="envoyer(true, true)">
+        <app-icone nom="check" /> Validation définitive</button>
+    } @else {
+      <button type="button" class="btn btn-principal" [disabled]="occupe()" (click)="envoyer(true, finale())">
+        <app-icone nom="check" /> {{ finale() ? 'Valider définitivement et archiver' : 'Approuver et signer' }}</button>
+    }
+    @if (!finale()) {
+      <button type="button" class="btn btn-danger" [disabled]="occupe() || !commentaire().trim()" (click)="envoyer(false)">
+        <app-icone nom="croix" /> Refuser</button>
+    }
+  </div>
+</section>

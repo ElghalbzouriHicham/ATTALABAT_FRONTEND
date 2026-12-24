@@ -1,0 +1,27 @@
+<div class="ecran">
+  <section class="vitrine">
+    <h2>Chaque demande,<br>signée dans le bon ordre.</h2>
+    <ol>
+      <li>Demandeur</li>
+      <li>Responsable hiérarchique</li>
+      <li>Responsable de service</li>
+      <li>Directeur général adjoint</li>
+      <li>Président directeur général</li>
+    </ol>
+  </section>
+  <section class="formulaire">
+    <div class="boite">
+      <h1>Connexion</h1>
+      <p>Accédez à vos demandes Attalabat.</p>
+      <form (ngSubmit)="envoyer()">
+        <label class="champ">E-mail
+          <input type="email" name="email" autocomplete="username" [(ngModel)]="email" required></label>
+        <label class="champ">Mot de passe
+          <input type="password" name="mdp" autocomplete="current-password" [(ngModel)]="mot_de_passe" required></label>
+        @if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+        <button class="btn btn-principal large" [disabled]="attente()">Se connecter</button>
+      </form>
+      <p class="lien"><a routerLink="/inscription">Créer mon compte</a></p>
+    </div>
+  </section>
+</div>

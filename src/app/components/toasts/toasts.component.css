@@ -1,0 +1,6 @@
+    .pile { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 200; display: grid; gap: .6rem; max-width: min(380px, 90vw); }
+    .toast { display: flex; gap: .7rem; align-items: center; padding: .85rem 1.1rem; border: 0; border-radius: 12px;
+      background: var(--encre); color: #fff; font: inherit; text-align: left; cursor: pointer;
+      box-shadow: 0 12px 30px rgba(15, 18, 30, .25); }
+    .toast app-icone { color: #7fd6a4; }
+    .erreur-toast app-icone { color: #ff9d8f; }

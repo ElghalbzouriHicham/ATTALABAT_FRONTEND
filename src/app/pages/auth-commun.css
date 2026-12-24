@@ -1,0 +1,23 @@
+.ecran { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
+.vitrine { display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding: clamp(2rem, 6vw, 5rem);
+  background: radial-gradient(circle at 20% 10%, #a5482c 0, transparent 55%), var(--encre); color: #fff; }
+.vitrine h2 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.7rem); line-height: 1.15; letter-spacing: -.02em; }
+.vitrine ol { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+.vitrine li { counter-increment: n; display: flex; align-items: center; gap: .9rem; padding: .5rem 0; color: #e7dcd8; }
+.vitrine li::before { content: counter(n); display: grid; place-items: center; width: 2rem; height: 2rem;
+  border-radius: 8px; border: 1px solid rgba(255, 255, 255, .3); font-weight: 700; font-size: .85rem; }
+.formulaire { display: grid; place-content: center; padding: 2rem; background: var(--surface); }
+.boite { width: min(380px, 86vw); }
+.boite h1 { margin-bottom: .3rem; }
+.boite > p { color: var(--texte-doux); margin-top: 0; }
+.large { width: 100%; justify-content: center; margin-top: .5rem; }
+.lien { text-align: center; margin-top: 1.25rem; }
+@media (max-width: 860px) { .ecran { grid-template-columns: 1fr; } .vitrine { display: none; } .formulaire { min-height: 100vh; } }
+
+.vitrine { position: relative; overflow: hidden; background: radial-gradient(circle at 15% 10%, #d9653f 0, transparent 50%), radial-gradient(circle at 90% 95%, #7a2a3c 0, transparent 55%), #171a26; }
+.vitrine::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .07;
+  background: repeating-linear-gradient(0deg, transparent 0 34px, #fff 34px 36px), repeating-linear-gradient(90deg, transparent 0 88px, #fff 88px 90px); }
+.vitrine li { animation: glisser .5s ease-out both; }
+.vitrine li:nth-child(2) { animation-delay: .1s; } .vitrine li:nth-child(3) { animation-delay: .2s; }
+.vitrine li:nth-child(4) { animation-delay: .3s; } .vitrine li:nth-child(5) { animation-delay: .4s; }
+@keyframes glisser { from { opacity: 0; transform: translateX(-18px); } }

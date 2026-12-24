@@ -1,0 +1,7 @@
+    <div class="pile" aria-live="polite">
+      @for (t of toasts.liste(); track t.id) {
+        <button type="button" class="toast" [class.erreur-toast]="t.type === 'erreur'" (click)="toasts.fermer(t.id)">
+          <app-icone [nom]="t.type === 'erreur' ? 'croix' : 'check'" />{{ t.texte }}
+        </button>
+      }
+    </div>

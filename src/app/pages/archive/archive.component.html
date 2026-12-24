@@ -1,0 +1,29 @@
+<header class="entete-page">
+  <div><h1>Archive</h1><p>Demandes validées définitivement par le PDG.</p></div>
+</header>
+
+@if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+
+<label class="champ">Rechercher
+  <input placeholder="Numéro, type, demandeur, service ou motif"
+         [ngModel]="recherche()" (ngModelChange)="recherche.set($event)"></label>
+
+<section class="carte">
+  <div class="defilement">
+    <table>
+      <tr><th>Archivée le</th><th>Demande</th><th>Demandeur</th><th>Service</th><th>Motif</th><th></th></tr>
+      @for (d of visibles(); track d.id) {
+        <tr>
+          <td>{{ d.archivee_le | date:'dd/MM/yyyy' }}</td>
+          <td>{{ d.type | libelle }} n°{{ d.id }}</td>
+          <td>{{ d.demandeur }}</td>
+          <td>{{ d.service }}</td>
+          <td>{{ d.motif }}</td>
+          <td><a class="btn" [routerLink]="['/archive', d.id]">Ouvrir</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">Aucun dossier.</td></tr>
+      }
+    </table>
+  </div>
+</section>

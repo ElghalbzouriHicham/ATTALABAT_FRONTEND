@@ -1,0 +1,10 @@
+<div class="actions sans-impression">
+  <a class="btn" routerLink="/archive">← Archive</a>
+  @if (dossier()) { <button type="button" class="btn" (click)="imprimer()">Imprimer / PDF</button> }
+</div>
+
+@if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+
+@if (dossier(); as d) {
+  <app-fiche-demande [demande]="d" [baseFichiers]="'/api/archives/' + d.id + '/fichiers'" />
+}

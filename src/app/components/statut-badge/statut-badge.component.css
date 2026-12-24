@@ -1,0 +1,9 @@
+    .badge { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .65rem;
+      border-radius: 99px; font-size: .78rem; font-weight: 600; white-space: nowrap;
+      background: var(--neutre-fond); color: var(--neutre); }
+    .badge::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+    .badge[data-statut=EN_SIGNATURE], .badge[data-statut=EN_ATTENTE] { background: var(--attente-fond); color: var(--attente); }
+    .badge[data-statut=APPROUVEE] { background: var(--succes-fond); color: var(--succes); }
+    .badge[data-statut=REJETEE] { background: var(--danger-fond); color: var(--danger); }
+    .badge[data-statut=VISEE] { background: var(--brique-fond); color: var(--brique); }
+    .badge[data-statut=ARCHIVEE] { background: var(--succes-fond); color: var(--succes); }

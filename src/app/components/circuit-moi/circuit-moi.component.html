@@ -1,0 +1,42 @@
+
+<section class="carte">
+  <h2>Mon circuit de signature</h2>
+  <p class="doux">Les personnes qui signeront votre prochaine demande, dans l'ordre. Il dépend de votre poste dans Sage.</p>
+
+  @if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+
+  @if (circuit(); as c) {
+    @if (c.bloque) {
+      <p class="alerte">Une étape est bloquée : vos demandes ne peuvent pas être envoyées pour le moment.</p>
+    }
+    <ol class="etapes">
+      <li class="etape fait">
+        <span class="rang">1</span>
+        <div><b>Demandeur</b><span>{{ session.utilisateur()?.nom }}</span><small>{{ session.utilisateur()?.poste }}</small></div>
+      </li>
+      @for (e of c.etapes; track $index) {
+        <li class="etape" [class.bloque]="e.anomalie">
+          <span class="rang">{{ $index + 2 }}</span>
+          <div>
+            <b>{{ e.role }}</b>
+            <span>
+              @if (e.nom) { {{ e.nom }} } @else if (e.vacant) { Poste vacant } @else { Personne }
+              @if (e.interim) { <em class="interim">intérim</em> }
+            </span>
+            @if (e.poste) { <small>{{ e.poste }}</small> }
+            @if (e.anomalie) { <small class="probleme">{{ e.anomalie }}</small> }
+          </div>
+        </li>
+      }
+    </ol>
+  } @else if (!erreur()) {
+    <p class="doux">Chargement…</p>
+  }
+
+  <form class="reclamation" (ngSubmit)="envoyer()">
+    <label class="champ">Un problème avec ce circuit ? Écrivez au responsable RH
+      <textarea name="reclamation" rows="3" [ngModel]="reclamation()" (ngModelChange)="reclamation.set($event)"
+        placeholder="Ex. : mon responsable a quitté l'entreprise, mon poste n'est pas à jour…"></textarea></label>
+    <button class="btn" [disabled]="occupe() || reclamation().trim().length < 5">Envoyer la réclamation</button>
+  </form>
+</section>

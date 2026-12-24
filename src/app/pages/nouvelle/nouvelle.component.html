@@ -1,0 +1,115 @@
+<header class="entete-page">
+  <div><h1>Nouvelle demande</h1><p>Choisissez le type, les pièces concernées, puis signez.</p></div>
+</header>
+
+<h2 class="etape"><span>1</span> Type de demande</h2>
+<div class="types" role="radiogroup" aria-label="Type de demande">
+  @for (t of types; track t.code) {
+    <button type="button" role="radio" [attr.aria-checked]="type() === t.code" (click)="choisir(t.code)">
+      <app-icone [nom]="t.icone" /><b>{{ t.code | libelle }}</b><small>{{ t.aide }}</small>
+    </button>
+  }
+</div>
+
+<div class="colonnes">
+  <div>
+    @if (avecBlocages()) {
+      <h2 class="etape"><span>2</span> Blocages de votre service</h2>
+      @if (chargement()) { <p class="doux">Recherche dans Sage…</p> }
+      @for (g of groupes(); track g.regle) {
+        <section class="groupe" [class.ouvert]="ouvert() === g.regle">
+          <button type="button" class="titre" [attr.aria-expanded]="ouvert() === g.regle" (click)="basculerGroupe(g.regle)">
+            <app-icone nom="chevron" />
+            <span><b>{{ g.libelle }}</b><small>Délai {{ g.delai_jours }} jours</small></span>
+            @if (nbCoches(g)) { <em class="coches">{{ nbCoches(g) }} choisie(s)</em> }
+            <em>{{ g.pieces.length }}</em>
+          </button>
+          @if (ouvert() === g.regle) {
+            <div class="contenu">
+              @if (g.erreur) { <p class="alerte">{{ g.erreur }}</p> }
+              @else if (!g.pieces.length) { <p class="doux">Aucune pièce en retard.</p> }
+              @else {
+                <input aria-label="Filtrer" placeholder="Filtrer par numéro ou information"
+                       [ngModel]="filtre()" (ngModelChange)="filtre.set($event)">
+                <div class="pieces">
+                  @for (p of visibles(g); track p.numero) {
+                    <label [class.choisie]="coche(g, p)">
+                      <input type="checkbox" [checked]="coche(g, p)" (change)="basculer(g, p)">
+                      <span><b>{{ p.numero }}</b><small>{{ p.info }}</small></span>
+                      <small>{{ p.date }}</small>
+                      <em>{{ p.nb_jours }} j</em>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </section>
+      } @empty {
+        @if (!chargement()) { <div class="carte doux">Aucun blocage configuré pour votre service.</div> }
+      }
+    } @else {
+      <section class="carte">
+        <h2 class="etape"><span>2</span> Pièces concernées</h2>
+        <label class="champ">Type de pièce
+          <select [ngModel]="typePiece()" (ngModelChange)="typePiece.set($event)">
+            <option>DA</option><option>BC</option><option>BR</option><option>AUTRE</option>
+          </select></label>
+        <label class="champ">Numéros (un par ligne)
+          <textarea rows="4" [ngModel]="saisie()" (ngModelChange)="saisie.set($event)"></textarea></label>
+      </section>
+    }
+  </div>
+
+  <aside class="carte resume">
+    <h2 class="etape"><span>3</span> Signer : {{ type() | libelle }}</h2>
+    <p class="total"><b>{{ nbPieces() }}</b> pièce(s) sélectionnée(s)</p>
+    @if (type() === 'AUTRE') {
+      <label class="champ">Sujet de la demande
+        <input type="text" maxlength="200" [ngModel]="sujetLibre()" (ngModelChange)="sujetLibre.set($event)"
+          placeholder="Ex. : Régularisation d'une mission"></label>
+    } @else if (sujet()) {
+      <label class="champ">Sujet (modifiable)
+        <input type="text" maxlength="200" [ngModel]="sujetFinal()" (ngModelChange)="sujetModifie.set($event)"></label>
+      @if (sujetModifie() !== null) {
+        <button type="button" class="btn" (click)="sujetModifie.set(null)">Revenir au sujet automatique</button>
+      }
+    }
+    @if (type() === 'PROLONGATION') {
+      <label class="champ">Nouvelle échéance
+        <input type="date" [min]="aujourdhui" [ngModel]="echeance()" (ngModelChange)="echeance.set($event)"></label>
+        <fieldset class="a-informer">
+        <legend>Informer le réel demandeur / consommateur (facultatif)</legend>
+        <label class="champ">Nom
+          <input type="text" maxlength="120" [ngModel]="infoNom()" (ngModelChange)="infoNom.set($event)"></label>
+        <label class="champ">E-mail
+          <input type="email" [ngModel]="infoEmail()" (ngModelChange)="infoEmail.set($event)"></label>
+        <label class="champ">Condition de la prolongation
+          <textarea rows="2" maxlength="1000" [ngModel]="condition()" (ngModelChange)="condition.set($event)"
+            placeholder="Ex. : livraison complète avant la nouvelle date"></textarea></label>
+        <small class="doux">Cette personne reçoit un e-mail quand le PDG valide la prolongation.</small>
+      </fieldset>
+    }
+    <label class="champ">Motif
+      <textarea rows="4" [ngModel]="motif()" (ngModelChange)="motif.set($event)"></textarea></label>
+    <label class="depot">
+      <app-icone nom="fichier" /> Ajouter des pièces jointes
+      <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" (change)="ajouterFichiers($event)">
+    </label>
+    @for (f of fichiers(); track $index) {
+      <p class="fichier">{{ f.name }}
+        <button type="button" aria-label="Retirer le fichier" (click)="retirerFichier($index)"><app-icone nom="croix" /></button></p>
+    }
+    @if (erreur()) { <p class="alerte">{{ erreur() }}</p> }
+    @if (manque()) { <p class="doux">{{ manque() }}</p> }
+    @if (x3Actif()) {
+      <button type="button" class="btn btn-principal large" [disabled]="envoi() || manque()" (click)="enregistrer(false, true)">
+        <app-icone nom="signature" /> Créer dans X3 puis signer</button>
+    } @else {
+      <button type="button" class="btn btn-principal large" [disabled]="envoi() || manque()" (click)="enregistrer(true)">
+        <app-icone nom="signature" /> Signer et envoyer</button>
+    }
+      
+    <button type="button" class="btn large" [disabled]="envoi() || manque()" (click)="enregistrer(false)">Enregistrer le brouillon</button>
+  </aside>
+</div>
