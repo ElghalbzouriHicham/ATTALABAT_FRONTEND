@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { environment } from '../../environments/environment.prod';
 
 export interface Toast {
   id: number;
@@ -10,7 +11,7 @@ export interface Toast {
 export class ToastService {
   readonly liste = signal<Toast[]>([]);
   private suivant = 0;
-
+  private apiUrl = `${environment.apiUrl}/api`;
   succes(texte: string) { this.ajouter('succes', texte); }
   erreur(texte: string) { this.ajouter('erreur', texte); }
 

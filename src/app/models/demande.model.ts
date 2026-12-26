@@ -51,6 +51,7 @@ export interface Demande {
   demandeur_id?: number;
   condition?: string | null;          // prolongation : condition indiquée par le demandeur
   info?: { nom: string | null; email: string } | null;  // personne informée de la prolongation
+  superieur_saisi?: { email: string; nom: string | null; postes: string } | null;  // poste du responsable vacant : adresse saisie par le demandeur
   contact?: { email: string; telephone: string };
   pieces?: { numero: string; type_piece: string; instantane: LigneBlocage | null }[];
   fichiers?: { id: number; nom: string; taille: number }[];

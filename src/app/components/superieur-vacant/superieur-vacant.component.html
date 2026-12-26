@@ -1,0 +1,11 @@
+@if (poste()) {
+  <div class="vacant">
+    <b>Le poste de votre responsable est vacant</b>
+    <p class="doux">Le poste « {{ poste() }} » n'a aucun titulaire dans Sage. Votre demande n'est pas bloquée : saisissez
+      l'adresse e-mail de votre supérieur. Le service RH est prévenu, et cette saisie sera mentionnée dans les e-mails
+      et dans la demande.</p>
+    <label class="champ">E-mail de votre supérieur
+      <input type="email" name="superieur_email" autocomplete="off" placeholder="prenom.nom@entreprise.ma"
+        [ngModel]="email()" (ngModelChange)="email.set($event)" [ngModelOptions]="{ standalone: true }"></label>
+  </div>
+}

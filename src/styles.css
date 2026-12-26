@@ -44,6 +44,7 @@ th { font-size: .78rem; color: var(--texte-doux); font-weight: 600; }
 th, td { padding: .65rem .6rem; text-align: left; border-bottom: 1px solid var(--bord); }
 tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@page { size: A4; margin: 10mm; }
 @media print { .sans-impression, .btn { display: none !important; } body { background: var(--surface); } }
 .carte { box-shadow: var(--ombre); border-radius: 18px; }
 .btn { transition: transform .15s, box-shadow .15s, background .15s; }

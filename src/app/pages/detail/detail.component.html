@@ -34,6 +34,7 @@
             }
           </div>
         }
+        <app-superieur-vacant [(email)]="superieurEmail" [(poste)]="posteVacant" [initial]="d.superieur_saisi?.email ?? ''" />
         <label class="champ">Ajouter une pièce jointe
           <input type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" (change)="joindre($event)"></label>
         <div class="actions">

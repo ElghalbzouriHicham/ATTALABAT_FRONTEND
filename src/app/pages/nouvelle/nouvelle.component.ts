@@ -10,10 +10,11 @@ import { ToastService } from '../../services/toast.service';
 import { messageErreur } from '../../utils/erreur';
 import { IconeComponent } from '../../components/icone/icone.component';
 import { LibellePipe } from '../../pipes/libelle.pipe';
-
+import { emailValide } from '../../utils/email';
+import { SuperieurVacantComponent } from '../../components/superieur-vacant/superieur-vacant.component';
 @Component({
   selector: 'app-nouvelle',
-  imports: [FormsModule, IconeComponent, LibellePipe],
+  imports: [FormsModule, IconeComponent, LibellePipe, SuperieurVacantComponent],
   templateUrl: './nouvelle.component.html',
   styleUrl: './nouvelle.component.css',
 })
@@ -50,6 +51,10 @@ export class NouvelleComponent {
   saisie = signal('');
   sujetLibre = signal('');
   x3Actif = signal(false);
+    /** Poste du responsable vacant : adresse du supérieur saisie par le demandeur (sans blocage). */
+  superieurEmail = signal('');
+  posteVacant = signal<string | null>(null);
+  vacantSansEmail = computed(() => !!this.posteVacant() && !emailValide(this.superieurEmail()));
   typePiece = signal('DA');
   sujetModifie = signal<string | null>(null);
   sujetFinal = computed(() => this.sujetModifie() ?? this.sujet());
@@ -148,7 +153,7 @@ export class NouvelleComponent {
       }));
       id = d.id;
       for (const f of this.fichiers()) await firstValueFrom(this.service.joindre(id, f));
-      if (soumettre) await firstValueFrom(this.service.soumettre(id));
+      if (soumettre) await firstValueFrom(this.service.soumettre(id, this.posteVacant() ? this.superieurEmail().trim() : undefined));
       if (creerX3) await firstValueFrom(this.service.creerDansX3(id));
       this.toasts.succes(soumettre ? 'Demande signée et envoyée.' : creerX3 ? 'Demande envoyée à X3 : création en cours.' : 'Brouillon enregistré.');
       this.router.navigate(['/demandes', id]);

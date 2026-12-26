@@ -106,8 +106,9 @@
       <button type="button" class="btn btn-principal large" [disabled]="envoi() || manque()" (click)="enregistrer(false, true)">
         <app-icone nom="signature" /> Créer dans X3 puis signer</button>
     } @else {
-      <button type="button" class="btn btn-principal large" [disabled]="envoi() || manque()" (click)="enregistrer(true)">
-        <app-icone nom="signature" /> Signer et envoyer</button>
+      <app-superieur-vacant [(email)]="superieurEmail" [(poste)]="posteVacant" />
+      <button type="button" class="btn btn-principal large" [disabled]="envoi() || manque() || vacantSansEmail()" (click)="enregistrer(true)">
+      <app-icone nom="signature" /> Signer et envoyer</button>
     }
       
     <button type="button" class="btn large" [disabled]="envoi() || manque()" (click)="enregistrer(false)">Enregistrer le brouillon</button>

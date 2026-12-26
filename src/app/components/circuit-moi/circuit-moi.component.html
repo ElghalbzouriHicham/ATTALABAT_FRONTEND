@@ -9,6 +9,10 @@
     @if (c.bloque) {
       <p class="alerte">Une étape est bloquée : vos demandes ne peuvent pas être envoyées pour le moment.</p>
     }
+    @if (c.vacant_poste) {
+      <p class="doux">Le poste « {{ c.vacant_poste }} » est vacant : votre demande n'est pas bloquée. À l'envoi, vous saisirez
+        l'e-mail de votre supérieur ; le service RH est prévenu et cette saisie est mentionnée dans les e-mails et la demande.</p>
+    }
     <ol class="etapes">
       <li class="etape fait">
         <span class="rang">1</span>

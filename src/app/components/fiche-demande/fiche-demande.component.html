@@ -21,6 +21,7 @@
     <h2>Motif</h2>
     @if (d.sujet) { <p><b>Sujet :</b> {{ d.sujet }}</p> }
     <p class="motif">{{ d.motif }}</p>
+    <ng-container *ngTemplateOutlet="noteVacant" />
     @if (d.x3?.numero) { <p class="doux">N° de la demande dans X3 : <b>{{ d.x3?.numero }}</b></p> }
     @if (d.nouvelle_echeance) {
       <p class="echeance"><app-icone nom="horloge" /> Nouvelle échéance demandée :
@@ -61,44 +62,79 @@
       }
     </section>
   }
+  @if (preparation()) { <p class="doux">Préparation du PDF X3 pour l'impression…</p> }
   <ng-content />
 </div>
 
-<!-- Document imprimé / PDF -->
+<!-- Document imprimé / PDF : si X3 a produit le PDF de la demande, c'est lui qui est imprimé, suivi des signatures -->
 <div class="impression">
-  <header>
-    <h1>Demande de {{ d.type | libelle }} n°{{ d.id }}</h1>
-    <b>{{ d.statut | libelle }}</b>
-  </header>
-
-  <table class="identite">
-    <tr><th>Demandeur</th><td>{{ d.demandeur }}</td><th>Date de la demande</th><td>{{ d.cree_le | date:'dd/MM/yyyy' }}</td></tr>
-    <tr><th>E-mail</th><td>{{ d.contact?.email }}</td><th>Téléphone</th><td>{{ d.contact?.telephone }}</td></tr>
-    @if (d.sujet) { <tr><th>Sujet</th><td colspan="3">{{ d.sujet }}@if (d.x3?.numero) { · X3 n° {{ d.x3?.numero }} }</td></tr> }
-    @if (d.nouvelle_echeance) {
-      <tr><th>Nouvelle échéance</th><td colspan="3"><b>{{ d.nouvelle_echeance | date:'dd/MM/yyyy' }}</b></td></tr>
+  @if (pagesX3().length) {
+    @for (page of pagesX3(); track $index) {
+      <img class="page-x3" [src]="page" [alt]="'Demande X3, page ' + ($index + 1)">
     }
-  </table>
+    @if (annexe()) {
+      <div class="apres-x3">
+        <header>
+          <h1>Demande n°{{ d.id }}@if (d.x3?.numero) { · X3 n° {{ d.x3?.numero }} }</h1>
+          <b>{{ d.statut | libelle }}</b>
+        </header>
+        @if (autresFichiers()) { <p><b>Autres pièces jointes :</b> {{ autresFichiers() }}</p> }
+        <ng-container *ngTemplateOutlet="noteVacant" />
+        <ng-container *ngTemplateOutlet="signatures" />
+      </div>
+    }
+  } @else {
+    <header>
+      <h1>Demande de {{ d.type | libelle }} n°{{ d.id }}</h1>
+      <b>{{ d.statut | libelle }}</b>
+    </header>
 
-  <h2>Motif</h2>
-  <p class="motif">{{ d.motif }}</p>
-
-  @if (d.pieces?.length) {
-    <h2>Pièces concernées</h2>
-    <table>
-      <tr><th>Pièce</th><th>Type</th><th>Retard</th><th>Information</th></tr>
-      @for (p of d.pieces; track $index) {
-        <tr><td>{{ p.numero }}</td><td>{{ p.type_piece }}</td>
-          <td>@if (p.instantane?.nb_jours != null) { {{ p.instantane?.nb_jours }} j }</td>
-          <td>{{ p.instantane?.info }}</td></tr>
+    <table class="identite">
+      <tr><th>Demandeur</th><td>{{ d.demandeur }}</td><th>Date de la demande</th><td>{{ d.cree_le | date:'dd/MM/yyyy' }}</td></tr>
+      <tr><th>E-mail</th><td>{{ d.contact?.email }}</td><th>Téléphone</th><td>{{ d.contact?.telephone }}</td></tr>
+      @if (d.sujet) { <tr><th>Sujet</th><td colspan="3">{{ d.sujet }}@if (d.x3?.numero) { · X3 n° {{ d.x3?.numero }} }</td></tr> }
+      @if (d.nouvelle_echeance) {
+        <tr><th>Nouvelle échéance</th><td colspan="3"><b>{{ d.nouvelle_echeance | date:'dd/MM/yyyy' }}</b></td></tr>
       }
+      @if (d.echeance_validee) {
+        <tr><th>Échéance retenue</th><td colspan="3"><b>{{ d.echeance_validee | date:'dd/MM/yyyy' }}</b></td></tr>
+      }
+      @if (d.condition) { <tr><th>Condition</th><td colspan="3">{{ d.condition }}</td></tr> }
     </table>
-  }
 
-  @if (d.fichiers?.length) {
-    <p><b>Pièces jointes :</b> @for (f of d.fichiers; track f.id) { {{ f.nom }}{{ $last ? '' : ', ' }} }</p>
-  }
+    <h2>Motif</h2>
+    <p class="motif">{{ d.motif }}</p>
+    <ng-container *ngTemplateOutlet="noteVacant" />
 
+    @if (d.pieces?.length) {
+      <h2>Pièces concernées</h2>
+      <table>
+        <tr><th>Pièce</th><th>Type</th><th>Retard</th><th>Information</th></tr>
+        @for (p of d.pieces; track $index) {
+          <tr><td>{{ p.numero }}</td><td>{{ p.type_piece }}</td>
+            <td>@if (p.instantane?.nb_jours != null) { {{ p.instantane?.nb_jours }} j }</td>
+            <td>{{ p.instantane?.info }}</td></tr>
+        }
+      </table>
+    }
+
+    @if (d.fichiers?.length) {
+      <p><b>Pièces jointes :</b> @for (f of d.fichiers; track f.id) { {{ f.nom }}{{ $last ? '' : ', ' }} }</p>
+    }
+
+    <ng-container *ngTemplateOutlet="signatures" />
+  }
+</div>
+
+<!-- Les modèles sont à la racine : ils sont ainsi visibles de tous les blocs ci-dessus -->
+<ng-template #noteVacant>
+  @if (d.superieur_saisi; as s) {
+    <p class="note-vacant"><b>Remarque :</b> le poste « {{ s.postes }} » est vacant. L'adresse e-mail du responsable
+      hiérarchique ({{ s.nom }} &lt;{{ s.email }}&gt;) a été saisie par le demandeur {{ d.demandeur }} ; elle ne provient pas de Sage.</p>
+  }
+</ng-template>
+
+<ng-template #signatures>
   @if (d.signatures?.length) {
     <section class="signatures">
       <h2>Signatures</h2>
@@ -112,4 +148,4 @@
       </table>
     </section>
   }
-</div>
+</ng-template>

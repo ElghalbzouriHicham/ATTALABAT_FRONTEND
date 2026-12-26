@@ -11,10 +11,12 @@ import { IconeComponent } from '../../components/icone/icone.component';
 import { ModalComponent } from '../../components/modal/modal.component';
 import { PanneauDecisionComponent } from '../../components/panneau-decision/panneau-decision.component';
 import { SaisineJuridiqueComponent } from '../../components/saisine-juridique/saisine-juridique.component';
+import { emailValide } from '../../utils/email';
+import { SuperieurVacantComponent } from '../../components/superieur-vacant/superieur-vacant.component';
 
 @Component({
   selector: 'app-detail',
-  imports: [RouterLink, FicheDemandeComponent, IconeComponent, ModalComponent, PanneauDecisionComponent, SaisineJuridiqueComponent],
+  imports: [RouterLink, FicheDemandeComponent, IconeComponent, ModalComponent, PanneauDecisionComponent, SaisineJuridiqueComponent, SuperieurVacantComponent],
   templateUrl: './detail.component.html',
 })
 export class DetailComponent implements OnDestroy {
@@ -48,7 +50,11 @@ export class DetailComponent implements OnDestroy {
   /** Création dans X3 (robot) : actif, en attente du PDF, prête à signer. */
   x3Actif = computed(() => !!this.demande()?.x3?.actif);
   x3EnCours = computed(() => ['EN_COURS', 'NUMERO_RECU'].includes(this.demande()?.x3?.statut ?? ''));
-  peutSigner = computed(() => !this.x3Actif() || this.demande()?.x3?.statut === 'CREEE');
+  /** Poste du responsable vacant : adresse du supérieur saisie par le demandeur (obligatoire pour envoyer). */
+  superieurEmail = signal('');
+  posteVacant = signal<string | null>(null);
+  peutSigner = computed(() => (!this.x3Actif() || this.demande()?.x3?.statut === 'CREEE')
+    && (!this.posteVacant() || emailValide(this.superieurEmail())));
   private sondage = setInterval(() => {
     if (this.x3EnCours()) this.service.detail(this.id()).subscribe({ next: d => this.demande.set(d), error: () => {} });
   }, 3000);
@@ -80,7 +86,7 @@ export class DetailComponent implements OnDestroy {
   }
 
   soumettre() {
-    this.appliquer(this.service.soumettre(this.id()), 'Demande envoyée.');
+    this.appliquer(this.service.soumettre(this.id(), this.posteVacant() ? this.superieurEmail().trim() : undefined), 'Demande envoyée.');
   }
   decider(decision: Decision) {
     this.appliquer(this.service.decider(this.id(), decision), 'Décision enregistrée.');

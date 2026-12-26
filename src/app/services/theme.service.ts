@@ -1,9 +1,10 @@
 import { Injectable, signal } from '@angular/core';
+import { environment } from '../../environments/environment.prod';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   readonly sombre = signal(this.lire());
-
+  private apiUrl = `${environment.apiUrl}/api`;
   constructor() {
     this.appliquer();
   }

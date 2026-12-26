@@ -9,5 +9,6 @@ export interface EtapeMonCircuit {
 
 export interface MonCircuit {
   bloque: boolean;
+  vacant_poste: string | null; 
   etapes: EtapeMonCircuit[];
 }

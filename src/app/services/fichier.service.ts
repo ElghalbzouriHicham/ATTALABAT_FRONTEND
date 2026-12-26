@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ToastService } from './toast.service';
 
@@ -16,7 +16,16 @@ export class FichierService {
         lien.click();
         setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
       },
-      error: () => this.toasts.erreur('Téléchargement impossible.'),
+      error: async (e: HttpErrorResponse) => this.toasts.erreur(await this.message(e)),
     });
+  }
+
+  /** Avec responseType « blob », le détail de l'erreur du serveur arrive lui aussi en blob : on le lit. */
+  private async message(e: HttpErrorResponse): Promise<string> {
+    try {
+      const detail = JSON.parse(await (e.error as Blob).text()).detail;
+      if (typeof detail === 'string' && detail) return detail;
+    } catch { /* pas de détail lisible */ }
+    return 'Téléchargement impossible.';
   }
 }
